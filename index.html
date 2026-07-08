@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive 30-question PCB design fundamentals quiz with scoring and explanations." />
+  <title>PCB Design Fundamentals Quiz</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #18212f;
+      --muted: #5f6b7a;
+      --border: #d9e0e8;
+      --accent: #2457d6;
+      --accent-dark: #173fa8;
+      --success: #137333;
+      --success-bg: #e9f7ed;
+      --danger: #b3261e;
+      --danger-bg: #fdeceb;
+      --warning: #8a4b00;
+      --warning-bg: #fff4df;
+      --shadow: 0 8px 24px rgba(21, 31, 45, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(36, 87, 214, 0.08), transparent 30rem),
+        var(--bg);
+      line-height: 1.55;
+    }
+
+    .container {
+      width: min(980px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #14213d, #2457d6);
+      color: white;
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      line-height: 1.15;
+    }
+
+    header p {
+      margin: 0;
+      max-width: 760px;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .top-panel {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(244, 246, 248, 0.92);
+      backdrop-filter: blur(10px);
+      padding: 12px 0;
+      margin-bottom: 8px;
+    }
+
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 16px rgba(21, 31, 45, 0.05);
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 9px;
+      font-size: 0.95rem;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: #e9edf2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #2457d6, #4e7cf0);
+      transition: width 180ms ease;
+    }
+
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin: 18px 0;
+      box-shadow: 0 5px 16px rgba(21, 31, 45, 0.05);
+      scroll-margin-top: 110px;
+    }
+
+    .question-card.unanswered {
+      border-color: #e29a3f;
+      box-shadow: 0 0 0 3px rgba(226, 154, 63, 0.14);
+    }
+
+    .question-number {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .number-badge {
+      display: inline-grid;
+      place-items: center;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: #e9efff;
+      color: var(--accent-dark);
+      font-weight: 800;
+    }
+
+    .topic-badge {
+      display: inline-block;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      color: var(--muted);
+      font-size: 0.83rem;
+    }
+
+    .question-text {
+      margin: 0 0 16px;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+    }
+
+    .option:hover {
+      border-color: #9eb4ee;
+      background: #f7f9ff;
+      transform: translateY(-1px);
+    }
+
+    .option input {
+      margin-top: 4px;
+      accent-color: var(--accent);
+    }
+
+    .option.correct {
+      border-color: #70b487;
+      background: var(--success-bg);
+    }
+
+    .option.incorrect {
+      border-color: #dc8a84;
+      background: var(--danger-bg);
+    }
+
+    .option.disabled {
+      cursor: default;
+      transform: none;
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border-left: 4px solid var(--accent);
+    }
+
+    .explanation.visible {
+      display: block;
+    }
+
+    .explanation strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 18px;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform 140ms ease, opacity 140ms ease, background 140ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .secondary {
+      background: #e9edf2;
+      color: var(--text);
+    }
+
+    .result {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      margin: 24px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .result.visible {
+      display: block;
+    }
+
+    .score {
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1;
+      margin: 8px 0 12px;
+    }
+
+    .result-message {
+      font-size: 1.05rem;
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .topic-summary {
+      margin-top: 22px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .topic-row {
+      display: grid;
+      grid-template-columns: minmax(190px, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .notice {
+      display: none;
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid #efd29f;
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-top: 14px;
+    }
+
+    .notice.visible {
+      display: block;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        width: min(100% - 20px, 980px);
+        padding-top: 16px;
+      }
+
+      header, .question-card, .result {
+        padding: 20px;
+      }
+
+      .topic-row {
+        grid-template-columns: 1fr;
+        gap: 3px;
+      }
+    }
+
+    @media print {
+      .top-panel, .actions, .notice {
+        display: none !important;
+      }
+
+      body {
+        background: white;
+      }
+
+      .question-card, .result, header {
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>PCB Design Fundamentals Quiz</h1>
+      <p>
+        Answer all 30 multiple-choice questions. After submission, the website will calculate your score,
+        highlight correct and incorrect choices, and display an explanation for every question.
+      </p>
+    </header>
+
+    <div class="top-panel">
+      <div class="progress-card" aria-live="polite">
+        <div class="progress-row">
+          <strong>Progress</strong>
+          <span id="progressText">0 of 30 answered</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+      </div>
+    </div>
+
+    <section id="result" class="result" aria-live="polite"></section>
+
+    <form id="quizForm">
+      <div id="quiz"></div>
+
+      <div class="actions">
+        <button class="primary" type="submit">Grade Attempt</button>
+        <button class="secondary" type="button" id="resetButton">Reset Quiz</button>
+      </div>
+
+      <div id="notice" class="notice" role="alert"></div>
+    </form>
+
+    <p class="footer-note">
+      Single-file website. No internet connection or external library is required.
+    </p>
+  </main>
+
+  <script>
+    const questions = [{"topic": "PCB workflow and EDA tools", "question": "What is the correct high-level order for a typical PCB design workflow?", "options": ["PCB routing → schematic → footprints → fabrication files", "Requirements → schematic → footprints → placement → routing → fabrication files", "Fabrication files → schematic → routing → testing", "Placement → requirements → schematic → routing"], "answer": 1, "explanation": "A normal workflow starts with requirements, then schematic capture, footprint assignment, placement, routing, verification, and finally manufacturing outputs."}, {"topic": "PCB workflow and EDA tools", "question": "What is the main purpose of an Electronic Design Automation (EDA) tool such as KiCad?", "options": ["To simulate only mechanical stress", "To draw, verify, and prepare electronic designs for manufacturing", "To replace all electronic measurements", "To manufacture the PCB directly"], "answer": 1, "explanation": "EDA software supports schematic capture, PCB layout, design-rule checking, and generation of manufacturing files. It does not physically manufacture the board."}, {"topic": "Schematic capture and connectivity", "question": "In a schematic, two wires cross but there is no junction dot. What should you assume?", "options": ["They are always connected", "They are normally not connected", "They are connected only if both are power nets", "They are connected only on a four-layer board"], "answer": 1, "explanation": "Most schematic tools use a junction marker to show an electrical connection. Crossing lines without a junction are normally separate nets."}, {"topic": "Schematic capture and connectivity", "question": "Why is a current-limiting resistor normally placed in series with an LED?", "options": ["To increase the supply voltage", "To prevent excessive LED current", "To reverse the LED polarity", "To generate a clock signal"], "answer": 1, "explanation": "An LED has a nonlinear voltage-current relationship. A series resistor limits current to a safe value for both the LED and the driving circuit."}, {"topic": "Symbols, packages, and footprints", "question": "What is the difference between a schematic symbol and a PCB footprint?", "options": ["A symbol is mechanical; a footprint is logical", "A symbol represents electrical function; a footprint represents physical pads and dimensions", "They are always identical", "A footprint is used only for simulation"], "answer": 1, "explanation": "The symbol is used in the schematic to represent electrical behavior and pins. The footprint defines the physical land pattern used on the PCB."}, {"topic": "Symbols, packages, and footprints", "question": "A component datasheet specifies an SOIC-8 package with 1.27 mm lead pitch. Which footprint should you choose?", "options": ["Any 8-pin footprint", "A DIP-8 footprint", "An SOIC-8 footprint matching the stated dimensions and pitch", "A QFN-8 footprint"], "answer": 2, "explanation": "Pin count alone is insufficient. The package type, pitch, body size, pad dimensions, and pin numbering must match the datasheet."}, {"topic": "Board outline, layers, and design rules", "question": "A PCB manufacturer specifies a minimum copper clearance of 0.15 mm. Which design rule is acceptable?", "options": ["0.10 mm", "0.12 mm", "0.15 mm or greater", "Any value, because DRC will correct it automatically"], "answer": 2, "explanation": "The design must meet or exceed the manufacturer's minimum. Using a larger clearance can improve manufacturability when space permits."}, {"topic": "Board outline, layers, and design rules", "question": "What does a Design Rule Check (DRC) primarily detect?", "options": ["Incorrect programming language syntax", "PCB geometry and connectivity violations", "Only incorrect resistor values", "Only missing component prices"], "answer": 1, "explanation": "DRC checks constraints such as copper clearance, unconnected nets, trace width, drill size, pad spacing, and board-edge violations."}, {"topic": "Component placement", "question": "Where should a microcontroller decoupling capacitor normally be placed?", "options": ["Near the board edge", "As close as practical to the associated power and ground pins", "Beside the largest connector", "Anywhere on the same power net"], "answer": 1, "explanation": "Close placement minimizes the high-frequency current-loop area and parasitic inductance between the capacitor and the IC."}, {"topic": "Component placement", "question": "Which items should usually be placed before small, noncritical resistors?", "options": ["Mounting holes, connectors, major ICs, and mechanically constrained parts", "Only silkscreen labels", "Test-point labels", "Copper pours"], "answer": 0, "explanation": "Mechanically constrained and functionally important components establish the board structure. Small passives are placed afterward around the circuits they support."}, {"topic": "Basic routing, vias, and copper zones", "question": "What is the main purpose of a via?", "options": ["To change a component value", "To connect copper between PCB layers", "To reduce board thickness", "To create a schematic symbol"], "answer": 1, "explanation": "A via is a plated hole that electrically connects traces or copper regions on different layers."}, {"topic": "Basic routing, vias, and copper zones", "question": "When two valid routes exist, which is generally preferable for an ordinary low-speed signal?", "options": ["The shorter route with fewer unnecessary vias", "The longest route possible", "The route with the most layer changes", "The route closest to every switching node"], "answer": 0, "explanation": "Short, direct routing with fewer unnecessary vias generally reduces resistance, inductance, congestion, and manufacturing complexity."}, {"topic": "Power routing and thermal design", "question": "For equal length and copper thickness, which trace usually has lower resistance?", "options": ["A 0.20 mm trace", "A 1.00 mm trace", "Both are always identical", "The narrower trace"], "answer": 1, "explanation": "A wider trace has a larger cross-sectional area and therefore lower resistance. Current, copper thickness, temperature rise, and length must still be considered."}, {"topic": "Power routing and thermal design", "question": "Why should a high-current switching loop be kept compact?", "options": ["To increase parasitic inductance", "To reduce resistance, inductance, voltage spikes, and radiated noise", "To make the schematic look simpler", "To eliminate the need for a power supply"], "answer": 1, "explanation": "Large high-current loops have greater inductance and radiate more electromagnetic noise. Compact loops improve electrical and thermal performance."}, {"topic": "Decoupling and power distribution", "question": "Can one large bulk capacitor always replace all local 100 nF decoupling capacitors?", "options": ["Yes, in every circuit", "No, because local capacitors handle high-frequency transient current close to each IC", "Yes, if the board has two layers", "No, because bulk capacitors cannot store energy"], "answer": 1, "explanation": "Bulk capacitors support slower, larger load changes. Small local capacitors provide a low-inductance current source for fast switching transients at individual ICs."}, {"topic": "Decoupling and power distribution", "question": "Which connection best supports effective high-frequency decoupling?", "options": ["Long thin traces from the capacitor to the IC", "A short loop from power pin through capacitor to ground", "A capacitor connected only to an unused GPIO", "A capacitor placed across two unrelated signals"], "answer": 1, "explanation": "The effectiveness of a decoupling capacitor depends strongly on loop inductance. Short, wide connections to the power and ground reference are preferred."}, {"topic": "Grounding and return-current paths", "question": "Why is it risky to route a fast signal across a gap in its ground reference plane?", "options": ["The signal cannot change voltage", "The return current must take a longer path, increasing loop area and noise", "The PCB automatically becomes single-sided", "The signal becomes DC"], "answer": 1, "explanation": "High-frequency return current tends to flow near the signal trace. A plane gap forces a detour, increasing loop area, electromagnetic interference, and signal distortion."}, {"topic": "Grounding and return-current paths", "question": "Which grounding approach is normally safest for a basic mixed digital board?", "options": ["A continuous ground plane with controlled noisy-current paths", "No ground plane", "Randomly split ground islands", "Ground connected only through silkscreen"], "answer": 0, "explanation": "A continuous ground plane usually provides the most predictable return path. Splits should not be introduced without a clear current-return strategy."}, {"topic": "Multilayer stack-ups and impedance", "question": "Which layer should normally be adjacent to a high-speed signal layer?", "options": ["A continuous reference plane, usually ground", "Only a silkscreen layer", "A disconnected copper island", "A solder-paste layer"], "answer": 0, "explanation": "An adjacent continuous reference plane provides a controlled return path and helps determine the trace impedance."}, {"topic": "Multilayer stack-ups and impedance", "question": "Why must the PCB manufacturer’s stack-up be known before final controlled-impedance routing?", "options": ["Impedance depends on dielectric thickness, material, copper thickness, and trace geometry", "Impedance depends only on component color", "All manufacturers use identical layer structures", "Stack-up affects only silkscreen"], "answer": 0, "explanation": "Controlled impedance is determined by the complete physical geometry and material system. Manufacturer-specific stack-up data is therefore required."}, {"topic": "High-speed and differential-pair routing", "question": "What mainly determines whether a digital signal should be treated as high speed?", "options": ["Only its clock frequency", "Its signal edge rise and fall times together with interconnect length", "The PCB color", "The number of resistors on the board"], "answer": 1, "explanation": "Fast edges contain high-frequency energy even when the repetition rate is low. Interconnect delay relative to edge time determines whether transmission-line effects matter."}, {"topic": "High-speed and differential-pair routing", "question": "How should USB D+ and D− normally be routed?", "options": ["As unrelated traces on opposite sides of the board", "As a controlled differential pair with consistent spacing and reference", "With one trace much longer than the other", "Across multiple ground-plane gaps"], "answer": 1, "explanation": "USB differential signals should be routed as a coupled pair with controlled differential impedance, limited skew, and a continuous return reference."}, {"topic": "High-speed and differential-pair routing", "question": "What is the nominal differential impedance commonly targeted for USB 2.0 data routing?", "options": ["25 Ω", "50 Ω", "90 Ω", "150 Ω"], "answer": 2, "explanation": "USB 2.0 commonly targets 90 Ω differential impedance. The exact trace geometry must be calculated from the actual stack-up."}, {"topic": "EMI/EMC and mixed-signal layout", "question": "An ADC input trace runs parallel to a motor PWM trace for 80 mm. What is the main risk?", "options": ["The ADC trace will become mechanically stronger", "Noise may couple into the ADC signal", "The PWM frequency will become zero", "The motor will always run backward"], "answer": 1, "explanation": "Long parallel routing increases capacitive and inductive coupling. Increase spacing, shorten the shared path, preserve a ground reference, or reposition the circuits."}, {"topic": "EMI/EMC and mixed-signal layout", "question": "Which area of a switching regulator should usually be kept especially small?", "options": ["The high-dV/dt switching-node copper area", "The board title text", "The mounting-hole keep-out", "The low-speed status LED label"], "answer": 0, "explanation": "The switching node changes voltage rapidly and can capacitively couple noise into nearby circuits. Its copper area should be minimized according to the regulator guidance."}, {"topic": "DFM, assembly, and production files", "question": "Which set of outputs is commonly required to manufacture and assemble a PCB?", "options": ["Only a screenshot of the layout", "Copper/mask/silkscreen data, drill files, BOM, and component-position data", "Only the source code", "Only the schematic PDF"], "answer": 1, "explanation": "Fabricators need layer and drill data; assemblers normally also need a bill of materials and component position/orientation information."}, {"topic": "DFM, assembly, and production files", "question": "Why should manufacturing files be inspected in a Gerber or fabrication-data viewer before ordering?", "options": ["To verify the exported layers, drills, outline, and markings", "To increase the processor clock speed", "To automatically select component suppliers", "To eliminate all design reviews"], "answer": 0, "explanation": "Export settings can be wrong even when the PCB editor view appears correct. Independent review helps catch missing layers, incorrect outlines, drill issues, or mirrored data."}, {"topic": "Board bring-up and debugging", "question": "What is the safest first-power-up method for a newly assembled board?", "options": ["Apply unlimited current immediately", "Use a current-limited supply and monitor the current and voltage rails", "Connect every external device first", "Skip visual inspection"], "answer": 1, "explanation": "A current-limited supply reduces damage if the board has a short, reversed component, or incorrect assembly. Inspect and measure resistance before applying power."}, {"topic": "Board bring-up and debugging", "question": "A new board immediately draws excessive current. What should you do first?", "options": ["Leave it powered until it stabilizes", "Disconnect power and check for shorts, polarity errors, solder bridges, and wrong footprints", "Increase the supply voltage", "Start high-speed signal testing"], "answer": 1, "explanation": "Excessive current indicates a potentially damaging fault. Remove power immediately and inspect power rails, orientation, footprints, soldering, and component values."}, {"topic": "Board bring-up and debugging", "question": "What is a sensible subsystem test order during board bring-up?", "options": ["Peripheral features → power rails → visual inspection", "Power rails → reset/clock → programming interface → peripherals", "High-speed interfaces → power rails → schematic", "Any random order"], "answer": 1, "explanation": "Testing foundational subsystems first makes faults easier to isolate. Peripherals should be tested only after stable power, reset, clock, and programming access are confirmed."}];
+
+    const quizElement = document.getElementById("quiz");
+    const quizForm = document.getElementById("quizForm");
+    const resultElement = document.getElementById("result");
+    const noticeElement = document.getElementById("notice");
+    const resetButton = document.getElementById("resetButton");
+    const progressText = document.getElementById("progressText");
+    const progressBar = document.getElementById("progressBar");
+
+    function optionLetter(index) {
+      return String.fromCharCode(65 + index);
+    }
+
+    function renderQuiz() {
+      quizElement.innerHTML = questions.map((item, questionIndex) => {
+        const options = item.options.map((option, optionIndex) => `
+          <label class="option" data-question="${questionIndex}" data-option="${optionIndex}">
+            <input
+              type="radio"
+              name="question-${questionIndex}"
+              value="${optionIndex}"
+              aria-label="Question ${questionIndex + 1}, option ${optionLetter(optionIndex)}"
+            />
+            <span><strong>${optionLetter(optionIndex)}.</strong> ${option}</span>
+          </label>
+        `).join("");
+
+        return `
+          <article class="question-card" id="question-card-${questionIndex}">
+            <div class="question-number">
+              <span class="number-badge">${questionIndex + 1}</span>
+              <span class="topic-badge">${item.topic}</span>
+            </div>
+            <p class="question-text">${item.question}</p>
+            <div class="options">${options}</div>
+            <div class="explanation" id="explanation-${questionIndex}">
+              <strong>Explanation</strong>
+              <span>${item.explanation}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function getSelectedAnswer(questionIndex) {
+      const selected = document.querySelector(`input[name="question-${questionIndex}"]:checked`);
+      return selected ? Number(selected.value) : null;
+    }
+
+    function updateProgress() {
+      const answered = questions.reduce((count, _, index) => (
+        getSelectedAnswer(index) !== null ? count + 1 : count
+      ), 0);
+
+      const percentage = Math.round((answered / questions.length) * 100);
+      progressText.textContent = `${answered} of ${questions.length} answered`;
+      progressBar.style.width = `${percentage}%`;
+    }
+
+    function clearReviewStyles() {
+      document.querySelectorAll(".option").forEach(option => {
+        option.classList.remove("correct", "incorrect", "disabled");
+      });
+
+      document.querySelectorAll(".explanation").forEach(explanation => {
+        explanation.classList.remove("visible");
+      });
+
+      document.querySelectorAll(".question-card").forEach(card => {
+        card.classList.remove("unanswered");
+      });
+    }
+
+    function gradeQuiz(event) {
+      event.preventDefault();
+      clearReviewStyles();
+      noticeElement.classList.remove("visible");
+
+      const unanswered = [];
+      questions.forEach((_, index) => {
+        if (getSelectedAnswer(index) === null) unanswered.push(index);
+      });
+
+      if (unanswered.length > 0) {
+        unanswered.forEach(index => {
+          document.getElementById(`question-card-${index}`).classList.add("unanswered");
+        });
+
+        noticeElement.textContent =
+          `Please answer all questions before grading. Unanswered: ${unanswered.map(i => i + 1).join(", ")}.`;
+        noticeElement.classList.add("visible");
+        document.getElementById(`question-card-${unanswered[0]}`).scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+        return;
+      }
+
+      let score = 0;
+      const topicStats = new Map();
+
+      questions.forEach((item, questionIndex) => {
+        const selected = getSelectedAnswer(questionIndex);
+        const isCorrect = selected === item.answer;
+
+        if (isCorrect) score += 1;
+
+        if (!topicStats.has(item.topic)) {
+          topicStats.set(item.topic, { correct: 0, total: 0 });
+        }
+        const stats = topicStats.get(item.topic);
+        stats.total += 1;
+        if (isCorrect) stats.correct += 1;
+
+        document.querySelectorAll(`[data-question="${questionIndex}"]`).forEach(label => {
+          const optionIndex = Number(label.dataset.option);
+          label.classList.add("disabled");
+
+          if (optionIndex === item.answer) {
+            label.classList.add("correct");
+          }
+
+          if (optionIndex === selected && selected !== item.answer) {
+            label.classList.add("incorrect");
+          }
+
+          label.querySelector("input").disabled = true;
+        });
+
+        document.getElementById(`explanation-${questionIndex}`).classList.add("visible");
+      });
+
+      const percentage = Math.round((score / questions.length) * 100);
+      let assessment;
+
+      if (percentage >= 90) {
+        assessment = "Excellent. You have a strong grasp of the core PCB design workflow and layout principles.";
+      } else if (percentage >= 75) {
+        assessment = "Good foundation. Review the missed topics before attempting a more complex board.";
+      } else if (percentage >= 60) {
+        assessment = "Developing foundation. Revisit the explanations and practise with a simple two-layer board.";
+      } else {
+        assessment = "The fundamentals are not yet secure. Review schematic capture, footprints, placement, grounding, and design rules first.";
+      }
+
+      const topicRows = Array.from(topicStats.entries()).map(([topic, stats]) => `
+        <div class="topic-row">
+          <span>${topic}</span>
+          <strong>${stats.correct} / ${stats.total}</strong>
+        </div>
+      `).join("");
+
+      resultElement.innerHTML = `
+        <h2>Quiz Result</h2>
+        <div class="score">${score} / ${questions.length} <span style="font-size:0.45em; color:var(--muted)">(${percentage}%)</span></div>
+        <p class="result-message">${assessment}</p>
+        <div class="topic-summary">
+          <h3 style="margin-bottom:0">Performance by topic</h3>
+          ${topicRows}
+        </div>
+      `;
+      resultElement.classList.add("visible");
+      resultElement.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function resetQuiz() {
+      quizForm.reset();
+      clearReviewStyles();
+
+      document.querySelectorAll("input[type='radio']").forEach(input => {
+        input.disabled = false;
+      });
+
+      resultElement.classList.remove("visible");
+      resultElement.innerHTML = "";
+      noticeElement.classList.remove("visible");
+      noticeElement.textContent = "";
+      updateProgress();
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    renderQuiz();
+    updateProgress();
+
+    quizForm.addEventListener("change", updateProgress);
+    quizForm.addEventListener("submit", gradeQuiz);
+    resetButton.addEventListener("click", resetQuiz);
+  </script>
+</body>
+</html>
